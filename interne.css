@@ -1,0 +1,88 @@
+/* =====================================================================
+   PAGINE INTERNE (marika.html, contatti.html) — sistema Unika
+   Un solo carattere (Archivo da font.css), fondi crema/carta e quasi
+   nero caldo, inchiostro #1E1A1F, grigi #5F5763/#6E6670, unico accento
+   lilla #A781B8. Testi mai sotto 15px.
+   ===================================================================== */
+:root{
+  --crema:#EFE9E1;--carta:#F7F2EA;--bezel:#F7F4EF;--scuro:#1E1A1F;--scuro2:#181715;
+  --ink:#1E1A1F;--muted:#5F5763;--muted2:#6E6670;--pill:#2A2230;--lilla:#A781B8;
+  --font:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --u:min(calc(100vw / 1440),calc(100svh / 956));
+  --uw:calc(100vw / 1440);
+  /* curve del sito */
+  --e-out:cubic-bezier(.22,1,.36,1);        /* Josue Alvarado --ease-out */
+  --e-sec:cubic-bezier(.31,.75,.22,1);      /* Tom Carder --animation-secondary */
+  --e-osmo:cubic-bezier(.625,.05,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bezel);-webkit-text-size-adjust:100%}
+body{background:var(--bezel);color:var(--ink);font-family:var(--font);overflow-x:hidden;-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.5}
+img,video{display:block;max-width:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- cambio di fondo legato allo scroll (Tom Carder: data-animate-theme-to,
+   start "top center" → end "bottom center", gsap.to 0.5s power1.out) ---------- */
+.page_wrap{background:var(--carta);color:var(--ink);transition:background-color .5s cubic-bezier(.25,.46,.45,.94),color .5s cubic-bezier(.25,.46,.45,.94)}
+.page_wrap[data-theme="carta"]{background:var(--carta);color:var(--ink)}
+.page_wrap[data-theme="crema"]{background:var(--crema);color:var(--ink)}
+.page_wrap[data-theme="scuro"]{background:var(--scuro);color:#F7F2EA}
+
+/* ---------- TESTATA A TACCA (copiata dalla hero di OVRA in index.html) ---------- */
+.hb{position:relative;padding-top:calc(16*var(--u))}
+.hb .panel{position:relative;margin:0 calc(16*var(--u));height:calc(92*var(--u));border-radius:calc(36*var(--u));background:#EDE8DE;overflow:hidden}
+.hb .notch{position:absolute;left:50%;top:-1px;width:calc(560*var(--u));height:calc(61*var(--u));transform:translateX(-50%);z-index:6;fill:var(--bezel)}
+.hb .logo{position:absolute;left:50%;top:calc(8*var(--u));transform:translateX(-50%);z-index:7;line-height:1}
+.hb .logo img{height:calc(44*var(--u));width:auto}
+.hb .nav{position:absolute;top:calc(33*var(--u));z-index:7;display:flex;align-items:center;font-size:max(15px,calc(15*var(--u)));font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+.hb .nav-l{left:calc(40*var(--uw));gap:calc(30*var(--u))}
+.hb .nav-r{right:calc(41*var(--uw));top:calc(22*var(--u));gap:calc(31*var(--u))}
+.hb .nav a{line-height:1;transition:opacity .25s}
+.hb .nav a:not(.pill):not(.lock):hover{opacity:.6}
+.hb .nav a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.hb .pill{display:inline-flex;align-items:center;justify-content:center;height:calc(48*var(--u));min-height:40px;border-radius:999px;font-size:max(15px,calc(15*var(--u)));font-weight:500;white-space:nowrap}
+.hb .pill-dark{background:var(--pill);color:#fff}
+.hb .signin{padding:0 calc(22*var(--u));margin-right:calc(-27*var(--u))}
+.hb .lock{width:calc(48*var(--u));height:calc(48*var(--u));min-width:40px;min-height:40px;border-radius:50%;background:var(--pill);display:grid;place-items:center;border:calc(2*var(--u)) solid var(--crema)}
+.hb .lock svg{width:calc(17*var(--u));height:calc(17*var(--u));min-width:15px;min-height:15px}
+.js .hb .anim-hide{opacity:0}
+@media (prefers-reduced-motion:reduce){.js .hb .anim-hide{opacity:1}}
+@media (max-width:820px){
+  :root{--u:calc(100vw / 390);--uw:calc(100vw / 390)}
+  .hb{padding-top:calc(8*var(--u))}
+  .hb .panel{margin:0 calc(8*var(--u));height:calc(60*var(--u));border-radius:calc(24*var(--u))}
+  .hb .notch{width:calc(200*var(--u));height:calc(34*var(--u))}
+  .hb .logo{top:calc(4*var(--u))}
+  .hb .logo img{height:calc(26*var(--u))}
+  .hb .nav{font-size:15px}
+  .hb .nav-l{left:calc(16*var(--u));top:calc(22*var(--u));gap:calc(14*var(--u))}
+  .hb .nav-l a:nth-of-type(n+2){display:none}
+  .hb .nav-r{right:calc(10*var(--u));top:calc(11*var(--u));gap:0}
+  .hb .nav-r>a:not(.lock){display:none}
+  .hb .lock{width:calc(38*var(--u));height:calc(38*var(--u));min-width:0;min-height:0}
+  .hb .lock svg{width:calc(15*var(--u));height:calc(15*var(--u))}
+}
+
+/* ---------- righe che salgono dalla maschera (linguaggio unico del movimento) ---------- */
+.ln{display:block;overflow:hidden;padding:.08em 0 .1em;margin:-.08em 0 -.1em}
+.ln>span{display:inline-block;will-change:transform}
+.wm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;padding-right:.08em;margin-bottom:-.08em;margin-right:.17em}
+.wm:last-child{margin-right:-.08em}
+.wm>.w{display:inline-block;transform:translateY(105%);transition:transform .9s var(--e-out);transition-delay:calc(var(--i,0) * 45ms)}
+.is-visible .wm>.w{transform:none}
+@media (prefers-reduced-motion:reduce){.wm>.w{transform:none;transition:none}}
+
+/* ---------- FOOTER (identico a index.html) ---------- */
+.foot{background:#1E1A1F;color:#F7F2EA;padding:clamp(56px,8vh,96px) clamp(16px,3.3vw,48px) 28px}
+.foot .top{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap;padding-bottom:clamp(40px,6vh,72px);border-bottom:1px solid rgba(247,242,234,.16)}
+.foot .flogo img{height:56px;width:auto;filter:brightness(0) invert(1);opacity:.92}
+.foot .cols{display:flex;gap:clamp(32px,6vw,96px);flex-wrap:wrap}
+.foot h4{margin:0 0 14px;font-size:15px;font-weight:500;color:#A9A19A}
+.foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:16px}
+.foot a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.foot .legal{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:24px;font-size:15px;color:#A9A19A}
+
+/* segnaposto da confermare: ben visibile */
+.tbc{display:inline;background:#FFF1A8;color:#1E1A1F;outline:1px dashed #B59B00;padding:0 .25em;font-weight:600;font-size:max(15px,.6em);letter-spacing:0}
