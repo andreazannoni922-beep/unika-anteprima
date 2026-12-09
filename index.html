@@ -855,7 +855,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .uni [data-reveal="fade"]{opacity:0}
 @media (max-width:900px){
   .uni{display:block;min-height:0}
-  .uni .vis{display:block;width:100%;height:auto;aspect-ratio:4/5;contain:none;object-position:50% 22%}
+  .uni .vis{display:block;width:100%;height:auto;aspect-ratio:3/4;contain:none;object-position:50% 10%}
   .uni .inner{padding:28px 16px 32px}
   .uni p.big{font-size:21px}
   .uni .stats{grid-template-columns:1fr 1fr}
@@ -1367,7 +1367,7 @@ function buildAcc(p){acc.innerHTML=p.acc.map(([h,b],i)=>`<div class="it${i===0?'
 const still=$('still');
 let ready=false,front=null;
 const stage=$('stage');
-const giro=new Giro360(stage,{name:'l',label:'Il capo a 360 gradi: trascina per girarlo',
+const giro=new Giro360(stage,{name:'l',alt:'s',label:'Il capo a 360 gradi: trascina per girarlo',
   onFirst:()=>{ready=true;still.style.opacity=0;sec.classList.remove('static');if(giro.bg)sec.style.setProperty('--sbg',giro.bg)},
   onDrag:()=>lines(false),onTick:()=>spinUI()});
 function loadClip(p){giro.use(p.video.includes('short')?'s':'l')}

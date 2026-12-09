@@ -50,9 +50,14 @@ class Giro{
     if(this.stops)this.el.style.background=`linear-gradient(180deg,${this.stops.map((c,i)=>`${c} ${Math.round(top+h*(i+.5)/9)}px`).join(',')})`}
   load(name){if(!name||this.loaded===name)return;this.loaded=name;this.ready=false;const v=this.v;
     clip(name).then(src=>{if(this.loaded!==name)return;
-      v.onloadeddata=()=>{if(this.loaded!==name)return;this.ready=true;this.dur=v.duration;this.seek(this._a);this.wake()};
+      v.onloadeddata=()=>{if(this.loaded!==name)return;this.ready=true;this.dur=v.duration;this.seek(this._a);this.wake();this.unsnap();if(this.o.alt&&!this.pre){this.pre=1;setTimeout(()=>clip(this.o.alt),1500)}};
       v.src=src;v.load()})}
-  use(name){if(name===this.o.name)return;this.stop();this.o.name=name;this._a=0;this.vel=0;this.tween=null;this.idle=1.5;this.ready=false;this.loaded=null;
+  /* passaggio leggings <-> short: l'ultimo fotogramma resta a schermo e si dissolve sul nuovo */
+  snap(){const v=this.v;try{if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+      const cs=getComputedStyle(v);c.style.cssText=v.style.cssText+';opacity:1;transition:opacity .45s ease;z-index:1;transform:'+cs.transform+';transform-origin:'+cs.transformOrigin;c.setAttribute('aria-hidden','true');
+      if(this.sn)this.sn.remove();v.after(c);this.sn=c}catch(e){}}
+  unsnap(){const c=this.sn;if(!c)return;this.sn=null;setTimeout(()=>{c.style.opacity='0';setTimeout(()=>c.remove(),520)},160)}
+  use(name){if(name===this.o.name)return;this.snap();this.stop();this.o.name=name;this._a=0;this.vel=0;this.tween=null;this.idle=1.5;this.ready=false;this.loaded=null;
     this.v.removeAttribute('src');this.poster(name);this.v.load();if(this.visible){this.load(name);this.wake()}}
   /* angolo in giri (0..1 = un giro) */
   get ang(){return this.playing&&this.dur?this.v.currentTime/this.dur:this._a}
