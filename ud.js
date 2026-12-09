@@ -100,8 +100,275 @@ function deck(root,lista){
   new ResizeObserver(()=>alto()).observe(pila);document.fonts&&document.fonts.ready.then(alto);
 }
 
-window.UD={price,pill,addButton,deck,reveal};
+/* galleria a pannelli: HorizonX «accordion-gallery», logica invariata */
+const EASINGS = {
+  linear: (t) => t,
+  ease: (t) => 1 - (1 - t) ** 2,
+  glide: (t) => 1 - (1 - t) ** 3,
+  swift: (t) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t)),
+  spring: (t) => 1 + 2.39999 * (t - 1) ** 3 + 1.40001 * (t - 1) ** 2
+};
+const OVERSCAN = 0.219999;
+const CAPTION_TRAVEL = 14;
+
+function buildAccordionGallery(root, config) {
+  if (!root) return null;
+  const panels = [...root.querySelectorAll('.agl-panel')];
+  if (!panels.length) return null;
+
+  const medias = panels.map((panel) => panel.querySelector('.agl-media'));
+  const bars = panels.map((panel) => panel.querySelector('.agl-bar'));
+  const texts = panels.map((panel) => panel.querySelector('.agl-text'));
+  const count = panels.length;
+
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced = motionPreference.matches;
+
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  const num = (value, fallback) =>
+    typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+  const now = () =>
+    typeof performance === 'object' && performance ? performance.now() : Date.now();
+
+  const normalize = (next = {}) => ({
+    expandRatio: clamp(num(next.expandRatio, 0.520001), 0.200001, 0.899999),
+    duration: clamp(num(next.duration, 0.600001), 0, 3),
+    ease: Object.hasOwn(EASINGS, next.ease) ? next.ease : 'glide',
+    parallax: clamp(num(next.parallax, 0.500001), 0, 1),
+    tilt: clamp(num(next.tilt, 8), 0, 30),
+    stagger: clamp(num(next.stagger, 0.0599999), 0, 0.600001),
+    gap: clamp(num(next.gap, 10), 0, 64),
+    trigger: next.trigger === 'click' ? 'click' : 'hover',
+    orientation: next.orientation === 'vertical' ? 'vertical' : 'horizontal',
+    grayscale: next.grayscale !== false,
+    showLabels: next.showLabels !== false,
+    dim: clamp(num(next.dim, 0.349999), 0, 1),
+    defaultIndex: clamp(Math.round(num(next.defaultIndex, 2)), 0, count - 1),
+    autoCycle: next.autoCycle === true,
+    cycleDelay: clamp(num(next.cycleDelay, 1800), 600, 8000)
+  });
+
+  let cfg = normalize(config);
+  let active = cfg.defaultIndex;
+  let vertical = cfg.orientation === 'vertical';
+  let mediaSize = 320;
+  let cycleTimer = 0;
+
+  const openness = panels.map((_, index) => (index === active ? 1 : 0));
+  const origin = openness.slice();
+  let startedAt = 0;
+  let progress = 1;
+  let frame = 0;
+
+  const measure = () => {
+    const rect = root.getBoundingClientRect();
+    const total = vertical ? rect.height : rect.width;
+    const usable = Math.max(total - cfg.gap * (count - 1), 120);
+    mediaSize = Math.max(140, usable * cfg.expandRatio * (1 + OVERSCAN));
+    root.style.setProperty('--agl-media-size', `${Math.round(mediaSize)}px`);
+  };
+
+  const draw = () => {
+    const curve = EASINGS[cfg.ease] ?? EASINGS.glide;
+    const closed = count > 1 ? (1 - cfg.expandRatio) / (count - 1) : 1;
+    const span = cfg.expandRatio - closed;
+    const slack = (mediaSize * OVERSCAN) / (2 * (1 + OVERSCAN));
+    const offset = cfg.duration > 0 ? clamp(cfg.stagger / cfg.duration, 0, 0.900001) : 0;
+
+    for (let index = 0; index < count; index += 1) {
+      const panel = panels[index];
+      const amount = openness[index];
+      const isActive = index === active;
+
+      panel.style.flexGrow = String(Math.max(closed + span * amount, 0));
+
+      let lean = 0;
+      for (let other = 0; other < count; other += 1) {
+        const distance = index - other;
+        if (distance !== 0) lean += (openness[other] * Math.sign(distance)) / Math.abs(distance);
+      }
+
+      const rotation = -cfg.tilt * lean;
+      panel.style.transform = vertical
+        ? `rotateX(${(-rotation).toFixed(3)}deg)`
+        : `rotateY(${rotation.toFixed(3)}deg)`;
+      panel.setAttribute('aria-expanded', isActive ? 'true' : 'false');
+      panel.classList.toggle('agl-panel--active', isActive);
+
+      const media = medias[index];
+      if (media) {
+        const shift = (cfg.parallax * slack * lean).toFixed(2);
+        media.style.transform = vertical
+          ? `translate(-50%,-50%) translate3d(0,${shift}px,0)`
+          : `translate(-50%,-50%) translate3d(${shift}px,0,0)`;
+        media.style.setProperty('--agl-gray', String(cfg.grayscale ? 1 - amount : 0));
+        media.style.setProperty('--agl-dim', String(cfg.dim * (1 - amount)));
+      }
+
+      const bar = bars[index];
+      const text = texts[index];
+      if (!bar || !text) continue;
+
+      const staggered = (phase) => {
+        if (phase <= 0 || progress >= 1) return amount;
+        const shifted = clamp((progress - phase) / (1 - phase), 0, 1);
+        return origin[index] + ((isActive ? 1 : 0) - origin[index]) * curve(shifted);
+      };
+      const barAmount = cfg.showLabels ? amount : 0;
+      const textAmount = cfg.showLabels ? staggered(offset) : 0;
+
+      bar.style.opacity = String(barAmount);
+      bar.style.transform = `translateX(${(-CAPTION_TRAVEL * (1 - barAmount)).toFixed(2)}px)`;
+      text.style.opacity = String(textAmount);
+      text.style.transform = `translateX(${(-CAPTION_TRAVEL * (1 - textAmount)).toFixed(2)}px)`;
+    }
+  };
+
+  let disposed = false;
+
+  const tick = () => {
+    if (disposed) return;
+    frame = 0;
+    const span = cfg.duration * 1000;
+    progress = span > 0 ? clamp((now() - startedAt) / span, 0, 1) : 1;
+    const curve = EASINGS[cfg.ease] ?? EASINGS.glide;
+    const eased = curve(progress);
+    for (let index = 0; index < count; index += 1) {
+      const target = index === active ? 1 : 0;
+      openness[index] = origin[index] + (target - origin[index]) * eased;
+    }
+    draw();
+    if (progress < 1) frame = requestAnimationFrame(tick);
+  };
+
+  const stopFrames = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  };
+
+  const settle = (animate) => {
+    stopFrames();
+    for (let index = 0; index < count; index += 1) origin[index] = openness[index];
+
+    if (!animate || reduced || cfg.duration <= 0) {
+      for (let index = 0; index < count; index += 1) openness[index] = index === active ? 1 : 0;
+      progress = 1;
+      draw();
+      return;
+    }
+
+    startedAt = now();
+    progress = 0;
+    frame = requestAnimationFrame(tick);
+  };
+
+  const setActive = (index, animate = true) => {
+    if (disposed) return;
+    const bounded = clamp(index, 0, count - 1);
+    if (bounded === active) return;
+    active = bounded;
+    settle(animate);
+  };
+
+  const stopCycle = () => {
+    if (cycleTimer) window.clearInterval(cycleTimer);
+    cycleTimer = 0;
+  };
+
+  const syncCycle = () => {
+    stopCycle();
+    if (!cfg.autoCycle || reduced || count < 2) return;
+    cycleTimer = window.setInterval(() => setActive((active + 1) % count), cfg.cycleDelay);
+  };
+
+  const onEnter = (index) => () => {
+    if (cfg.trigger === 'hover') setActive(index);
+  };
+  const onFocus = (index) => () => setActive(index);
+  const onClick = (index) => () => setActive(index);
+  const onKeyDown = (index) => (event) => {
+    const forward = vertical ? 'ArrowDown' : 'ArrowRight';
+    const back = vertical ? 'ArrowUp' : 'ArrowLeft';
+    let target = null;
+    if (event.key === forward) target = (index + 1) % count;
+    else if (event.key === back) target = (index - 1 + count) % count;
+    else if (event.key === 'Home') target = 0;
+    else if (event.key === 'End') target = count - 1;
+    if (target === null) return;
+    event.preventDefault();
+    setActive(target);
+    panels[target].focus();
+  };
+
+  const listeners = panels.map((panel, index) => {
+    const entry = {
+      panel,
+      enter: onEnter(index),
+      focus: onFocus(index),
+      click: onClick(index),
+      keydown: onKeyDown(index)
+    };
+    panel.addEventListener('pointerenter', entry.enter);
+    panel.addEventListener('focus', entry.focus);
+    panel.addEventListener('click', entry.click);
+    panel.addEventListener('keydown', entry.keydown);
+    return entry;
+  });
+
+  const onMotionPreference = (event) => {
+    reduced = event.matches;
+    syncCycle();
+    settle(false);
+  };
+  motionPreference.addEventListener('change', onMotionPreference);
+
+  const observer =
+    typeof ResizeObserver === 'function'
+      ? new ResizeObserver(() => {
+          measure();
+          draw();
+        })
+      : null;
+  observer?.observe(root);
+
+  measure();
+  settle(false);
+  syncCycle();
+
+  return {
+    setConfig(next) {
+      cfg = normalize(next);
+      vertical = cfg.orientation === 'vertical';
+      root.dataset.orientation = cfg.orientation;
+      measure();
+      active = clamp(active, 0, count - 1);
+      settle(false);
+      syncCycle();
+    },
+    setActive(index) {
+      setActive(index);
+    },
+    destroy() {
+      disposed = true;
+      stopCycle();
+      stopFrames();
+      observer?.disconnect();
+      motionPreference.removeEventListener('change', onMotionPreference);
+      for (const entry of listeners) {
+        entry.panel.removeEventListener('pointerenter', entry.enter);
+        entry.panel.removeEventListener('focus', entry.focus);
+        entry.panel.removeEventListener('click', entry.click);
+        entry.panel.removeEventListener('keydown', entry.keydown);
+      }
+    }
+  };
+}
+
+window.UD={price,pill,addButton,deck,reveal,accordion:buildAccordionGallery};
 addEventListener('DOMContentLoaded',()=>{
-  document.querySelectorAll('#stitle,.cmp h2,.faq_home_heading,.rev-kicker,.chi-b h2,.ft-cta h2').forEach(reveal);
+  /* sezioni che si animano quando entrano in schermo */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.3});
+  document.querySelectorAll('[data-io]').forEach(el=>io.observe(el));
+  document.querySelectorAll('#stitle,.cmp h2,.faq_home_heading,.rev-kicker,.chi-b h2,.ft-cta h2,.neg h2,.pasi h2').forEach(reveal);
 });
 })();
