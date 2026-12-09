@@ -822,10 +822,10 @@ document.addEventListener('DOMContentLoaded',()=>UD.deck(document.querySelector(
 const D={
  leggings:{name:'Leggings drenante',sub:'Dalla vita a metà polpaccio',price:199,off:[],
   lead:'Per quando la sera senti le gambe gonfie e pesanti fino al polpaccio. Lo indossi sotto i vestiti e ti aiuta dall\u2019interno mentre fai la tua giornata.',
-  foto:[['l-ufficiale','Il leggings arriva a metà polpaccio'],['tessuto','La microfibra a coste da vicino'],['l-capo','Il leggings Unika, il capo da solo']]},
+  foto:[['l-ufficiale','Il leggings arriva a metà polpaccio'],['tessuto','La microfibra a coste da vicino'],['l-dettaglio','Le coste laterali da vicino']]},
  short:{name:'Short drenante',sub:'Dalla vita a metà coscia',price:180,off:['L/XL','XXL/XXXL'],
   lead:'Lavora su cosce e glutei, dove di solito si accumulano i liquidi. Più corto e più fresco: sta sotto gonne e vestiti anche d\u2019estate.',
-  foto:[['s-ufficiale','Lo short arriva a metà coscia'],['tessuto','La microfibra a coste da vicino'],['s-capo','Lo short Unika, il capo da solo']]}};
+  foto:[['s-ufficiale','Lo short arriva a metà coscia'],['tessuto','La microfibra a coste da vicino'],['s-dettaglio','Lo short da vicino: orlo e maglia']]}};
 const key=window.UNIKA_PRODUCT||(new URLSearchParams(location.search).get('p')==='short'?'short':'leggings');
 const P=D[key],$=id=>document.getElementById(id),WA='https://wa.me/393356068028';
 if(window.UNIKA_SHOP)P.off=['S/M','L/XL','XXL/XXXL'].filter(s=>!(window.UNIKA_SHOP.variants[key][s]||{}).available);
@@ -841,7 +841,7 @@ const g=new Giro360($('g360'),{name:key==='short'?'s':'l',contain:true,label:P.n
 document.querySelectorAll('.g360-b button').forEach(b=>b.addEventListener('click',()=>g.turn(+b.dataset.q)));
 
 /* tre passi: HorizonX «beacon-tabs» */
-{const L=key==='short'?'s':'l',N=[['Pelle asciutta','Mettilo sulla pelle asciutta, senza creme sotto. Il gel di silicone lavora a contatto con la pelle.','pdp-tessuto.webp','Il tessuto da vicino'],
+{const L=key==='short'?'s':'l',N=[['Pelle asciutta','Mettilo sulla pelle asciutta, senza creme sotto. Il gel di silicone lavora a contatto con la pelle.','pdp-'+L+'-fascia.webp','La fascia alta in vita'],
  ['6 ore al giorno','Portalo almeno 6 ore al giorno, sotto i vestiti: al lavoro, a casa, quando sei in piedi o seduta.','pdp-'+L+'-fronte.webp','Il capo indossato'],
  ['40–60 giorni','Conta la costanza più di ogni singola giornata: il ciclo consigliato è di 40–60 giorni di uso.','fondo-prodotto.jpg','Il capo accanto alla sua confezione']];
  const U=n=>(window.UK_BASE||'')?window.UK_BASE+'uk-'+n:(n.startsWith('pdp-')?'img/pdp/'+n.slice(4):'img/'+n);
